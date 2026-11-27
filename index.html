@@ -302,7 +302,7 @@ const fmt=t=>t?new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'numeric'
 function recRow(key,text){
   const fk=rk(key),on=recorder&&recKey===fk,list=recs[fk]||[];
   let h=`<div class="row">`+(on?`<button class="btn primary" data-r="${esc(key)}">■ Stop</button>`:`<button class="btn" data-r="${esc(key)}">● Nagraj</button>`)+
-    (list.length&&!on?`<button class="btn" data-pr="${esc(key)}">Mój głos</button><button class="btn" data-cmp="${esc(key)}" data-txt="${esc(text)}">Wzorzec i mój</button>`:'')+`</div>`;
+    (list.length&&!on?`<button class="btn" data-pr="${esc(key)}">Mój głos</button><button class="btn" data-cmp="${esc(key)}" data-txt="${esc(text)}">Wzorzec i mój</button><button class="btn" data-dlone="${esc(key)}">Pobierz</button>`:'')+`</div>`;
   if(list.length>1&&!on)h+=`<div class="row" style="margin-top:6px"><select class="btn" data-take="${esc(key)}" aria-label="Wcześniejsze nagrania"><option value="">Wcześniejsze nagrania (${list.length-1})</option>`+list.slice(1).map((x,i)=>`<option value="${i+1}">${fmt(x.t)}</option>`).join('')+`</select></div>`;
   return h;
 }
@@ -353,6 +353,23 @@ function makeZip(files){
 }
 const ascii=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^A-Za-z0-9._-]+/g,'_');
 const SNAME={'ż':'z-kropkowane','dż':'dz-kropkowane'};
+function labelFor(key){
+  const pt=key.split(':');
+  if(pt[0]==='w')return (SNAME[pt[1]]||ascii(pt[1]))+'_'+ascii(pt[2]);
+  const m=/^(.+?)(\d+)$/.exec(pt[1]||'');
+  return m?(SNAME[m[1]]||ascii(m[1]))+'_zdanie'+(+m[2]+1):ascii(key);
+}
+function saveBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function downloadOne(key){
+  const x=(recs[rk(key)]||[])[0];if(!x){note('Brak nagrania do pobrania.');return;}
+  const ext=/mp4/.test(x.b.type)?'m4a':/ogg/.test(x.b.type)?'ogg':'webm',d=new Date(x.t||Date.now());
+  const st=d.toLocaleDateString('sv-SE').replace(/-/g,'')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+  saveBlob(x.b,(ascii(curName())||'dziecko')+'_'+labelFor(key)+'_'+st+'.'+ext);
+  note('Pobrano nagranie.');
+}
 async function downloadRecs(){
   const pre=pid()+'|',files=[],folder=ascii(curName())||'dziecko';
   for(const fk of Object.keys(recs).filter(k=>k.startsWith(pre))){
@@ -397,6 +414,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r){toggleRec(b.dataset.r);return;}
+  if(b.dataset.dlone){downloadOne(b.dataset.dlone);return;}
   if(b.dataset.pr){playRec(b.dataset.pr,0);return;}
   if(b.dataset.cmp){const k=b.dataset.cmp;say(b.dataset.txt,()=>setTimeout(()=>playRec(k,0),300));return;}
   if(b.dataset.s){S.sound=b.dataset.s;save();pos='all';deck=[];mem=null;chrome();view();return;}
