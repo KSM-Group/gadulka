@@ -67,6 +67,8 @@ mark{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 2px}
 .btn[data-r].primary{background:var(--rec);border-color:var(--rec);color:#fff}
 .btn:active{transform:translateY(1px)}
 select.btn{max-width:100%}
+#profiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.btn{font:inherit;color:inherit;min-width:0;flex:1 1 140px;cursor:text;background:var(--surface)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
 .mem{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--line);color:var(--muted);font-family:var(--display);font-size:22px;display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden}
 .mem.open{background:var(--surface);color:var(--ink);border-color:var(--accent)}
@@ -96,6 +98,8 @@ select.btn{max-width:100%}
     <h1>Gadułka</h1>
     <p>Ćwiczenia wymowy po polsku</p>
   </header>
+
+  <section id="profiles" aria-label="Profil dziecka"></section>
 
   <p class="note" id="voicehint" hidden></p>
   <select id="voicesel" class="btn" aria-label="Głos lektora" hidden></select>
@@ -160,9 +164,28 @@ const TAB=[['cards','Karty'],['memory','Memory'],['sent','Zdania'],['gym','Buzia
 const TOK=['dzi','dż','dz','sz','cz','rz','ch','si','ci','zi','ni','dź'];
 
 const today=()=>new Date().toLocaleDateString('sv-SE');
-let S={sound:'s',stars:{},days:{},gym:{date:'',n:{}}};
-try{const raw=localStorage.getItem('gadulka-v1'); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
-const save=()=>{try{localStorage.setItem('gadulka-v1',JSON.stringify(S));}catch(e){}};
+const ROOT='gadulka-root';
+const blank=()=>({sound:'s',stars:{},days:{},gym:{date:'',n:{}}});
+let R={profiles:[],active:null,voice:''};
+let S=blank();
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+(function init(){
+  R=lsGet(ROOT);
+  if(!R||!R.profiles||!R.profiles.length){
+    R={profiles:[{id:'p1',name:'Dziecko 1'}],active:'p1',voice:''};
+    const legacy=lsGet('gadulka-v1');
+    if(legacy){lsSet('gadulka-p-p1',Object.assign(blank(),legacy));R.voice=legacy.voice||'';}
+    lsSet(ROOT,R);
+  }
+  if(!R.profiles.some(p=>p.id===R.active))R.active=R.profiles[0].id;
+  S=Object.assign(blank(),lsGet('gadulka-p-'+R.active)||{});
+})();
+const save=()=>{lsSet('gadulka-p-'+R.active,S);lsSet(ROOT,R);};
+const pid=()=>R.active;
+const rk=k=>R.active+'|'+k;
+const curName=()=>(R.profiles.find(p=>p.id===R.active)||{name:''}).name;
+let adding=false;
 let tries=0,tab='cards', pos='all', deck=[], idx=0, done=0, mem=null, sentDone={};
 
 const $=id=>document.getElementById(id);
@@ -178,7 +201,7 @@ let plVoice=null;
 const FEM=/zosia|zofia|paulina|ewa|agnieszka|maja|monika|google polski|female|kobiet/i, MALE=/adam|jan\b|krzysztof|marek|piotr|jacek|male\b|m[eę]sk/i;
 function score(v){let s=0;if(FEM.test(v.name))s+=10;if(MALE.test(v.name))s-=20;if(/natural|online|neural|enhanced|premium/i.test(v.name))s+=5;return s;}
 function plVoices(){try{return speechSynthesis.getVoices().filter(x=>/^pl([-_]|$)/i.test(x.lang)).sort((a,b)=>score(b)-score(a));}catch(e){return [];}}
-function findVoice(){const l=plVoices();plVoice=l.find(x=>x.name===S.voice)||l[0]||null;return plVoice;}
+function findVoice(){const l=plVoices();plVoice=l.find(x=>x.name===R.voice)||l[0]||null;return plVoice;}
 function voiceUI(){const el=$('voicesel');if(!el)return;const l=plVoices();el.hidden=l.length<2;if(l.length<2)return;
   el.innerHTML='<option disabled>Wybierz głos</option>'+l.map(v=>`<option value="${esc(v.name)}" ${plVoice&&v.name===plVoice.name?'selected':''}>${esc(v.name.replace(/^Microsoft |^Google /,''))}</option>`).join('');}
 try{findVoice();speechSynthesis.addEventListener('voiceschanged',()=>{findVoice();hint();});}catch(e){}
@@ -205,7 +228,13 @@ function newMem(){const w=shuffle(WORDS[S.sound]).slice(0,Math.min(6,WORDS[S.sou
   const cards=[];w.forEach(x=>{cards.push({k:x[0],t:'e',v:x[1]});cards.push({k:x[0],t:'w',v:x[0]});});
   mem={cards:shuffle(cards),open:[],matched:new Set(),moves:0,lock:false,total:w.length};}
 
+function profilesUI(){
+  $('profiles').innerHTML=`<select id="profsel" class="btn" aria-label="Profil dziecka">${R.profiles.map(p=>`<option value="${p.id}" ${p.id===R.active?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="btn" data-a="addp">+ Dziecko</button>`+
+    (adding?`<span class="row" style="margin:0;flex:1 1 100%"><input id="newname" class="btn" placeholder="Imię dziecka" maxlength="20" autocomplete="off"><button class="btn primary" data-a="savep">Zapisz</button><button class="btn" data-a="cancelp">Anuluj</button></span>`:'');
+  if(adding){const i=$('newname');if(i)i.focus();}
+}
 function chrome(){
+  profilesUI();
   $('sounds').innerHTML=SOUNDS.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===S.sound}">${s.toUpperCase()}</button>`).join('');
   $('tabs').innerHTML=TAB.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');
 }
@@ -254,48 +283,122 @@ function view(){
   }else{
     const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
     const max=Math.max(10,...Object.values(S.stars));
+    const nrec=Object.keys(recs).filter(k=>k.startsWith(pid()+'|')).reduce((a,k)=>a+recs[k].length,0);
     v.innerHTML=`<h2>Twoje postępy</h2><div class="stats">
       <div class="stat"><b>${S.days[today()]||0}</b><span class="meta">dziś</span></div>
       <div class="stat"><b>${streak()}</b><span class="meta">dni z rzędu</span></div>
       <div class="stat"><b>${total}</b><span class="meta">punktów</span></div></div>`+
       SOUNDS.map(s=>{const n=S.stars[s]||0;return `<div class="stars"><span>${s.toUpperCase()}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><span>${n}</span></div>`;}).join('')+
-      `<div class="row"><button class="btn" data-a="reset">Wyzeruj postępy</button></div>`;
+      `<div class="row"><button class="btn" data-a="dl">Pobierz nagrania (zip)${nrec?' · '+nrec:''}</button><button class="btn" data-a="reset">Wyzeruj postępy</button></div>`+
+      `<h2 style="margin-top:22px">Profil</h2><div class="row" style="justify-content:flex-start;margin-top:0"><input id="renname" class="btn" value="${esc(curName())}" maxlength="20" aria-label="Nazwa profilu"><button class="btn" data-a="renp">Zapisz nazwę</button></div>`+
+      `<div class="row" style="justify-content:flex-start"><button class="btn" data-a="delp">Usuń profil z nagraniami</button></div>`;
   }
 }
 
-/* ---------- Nagrywanie (wymaga mikrofonu; działa lokalnie) ---------- */
+/* ---------- Nagrywanie (wymaga mikrofonu) ---------- */
 const recs={};let recorder=null,recKey=null,recStream=null,db=null,curAudio=null;
+const MAXTAKES=5;
+const fmt=t=>t?new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'starsze';
 function recRow(key,text){
-  const on=recorder&&recKey===key;
-  return `<div class="row">`+(on?`<button class="btn primary" data-r="${esc(key)}">■ Stop</button>`:`<button class="btn" data-r="${esc(key)}">● Nagraj</button>`)+
-    (recs[key]&&!on?`<button class="btn" data-pr="${esc(key)}">Mój głos</button><button class="btn" data-cmp="${esc(key)}" data-txt="${esc(text)}">Wzorzec i mój</button>`:'')+`</div>`;
+  const fk=rk(key),on=recorder&&recKey===fk,list=recs[fk]||[];
+  let h=`<div class="row">`+(on?`<button class="btn primary" data-r="${esc(key)}">■ Stop</button>`:`<button class="btn" data-r="${esc(key)}">● Nagraj</button>`)+
+    (list.length&&!on?`<button class="btn" data-pr="${esc(key)}">Mój głos</button><button class="btn" data-cmp="${esc(key)}" data-txt="${esc(text)}">Wzorzec i mój</button>`:'')+`</div>`;
+  if(list.length>1&&!on)h+=`<div class="row" style="margin-top:6px"><select class="btn" data-take="${esc(key)}" aria-label="Wcześniejsze nagrania"><option value="">Wcześniejsze nagrania (${list.length-1})</option>`+list.slice(1).map((x,i)=>`<option value="${i+1}">${fmt(x.t)}</option>`).join('')+`</select></div>`;
+  return h;
 }
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('gadulka-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>{db=r.result;res(db);};r.onerror=()=>res(null);}catch(e){res(null);}});}
-function idbPut(k,b){if(!db)return;try{db.transaction('rec','readwrite').objectStore('rec').put(b,k);}catch(e){}}
-function idbAll(){return idbOpen().then(d=>new Promise(res=>{if(!d)return res();try{const req=d.transaction('rec').objectStore('rec').openCursor();req.onsuccess=()=>{const c=req.result;if(c){recs[c.key]=c.value;c.continue();}else res();};req.onerror=()=>res();}catch(e){res();}}));}
+function idbPut(k,v){if(!db)return;try{db.transaction('rec','readwrite').objectStore('rec').put(v,k);}catch(e){}}
+function idbDel(k){if(!db)return;try{db.transaction('rec','readwrite').objectStore('rec').delete(k);}catch(e){}}
+function idbAll(){return idbOpen().then(d=>new Promise(res=>{if(!d)return res();try{const req=d.transaction('rec').objectStore('rec').openCursor();req.onsuccess=()=>{const c=req.result;if(c){if(Array.isArray(c.value))recs[c.key]=c.value;c.continue();}else res();};req.onerror=()=>res();}catch(e){res();}}));}
 async function toggleRec(key){
+  const fk=rk(key);
   if(recorder&&recorder.state==='recording'){recorder.stop();return;}
   if(!navigator.mediaDevices||!window.MediaRecorder){note('Ta przeglądarka nie obsługuje nagrywania. Użyj Chrome, Edge lub Firefox.');return;}
   try{if(!recStream||!recStream.getAudioTracks().some(t=>t.readyState==='live'))recStream=await navigator.mediaDevices.getUserMedia({audio:true});}
-  catch(e){note('Brak dostępu do mikrofonu. Zezwól na mikrofon w przeglądarce. Jeśli plik otwierasz z dysku, uruchom go przez localhost (instrukcja w pliku START.txt).');return;}
+  catch(e){note('Brak dostępu do mikrofonu. Zezwól na mikrofon w ustawieniach przeglądarki dla tej strony.');return;}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const chunks=[];recorder=new MediaRecorder(recStream,mime?{mimeType:mime}:{});recKey=key;
+  const chunks=[];recorder=new MediaRecorder(recStream,mime?{mimeType:mime}:{});recKey=fk;
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   recorder.onstop=()=>{
     const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
-    recs[key]=blob;idbPut(key,blob);recorder=null;view();note('Nagrano. Naciśnij „Mój głos" albo „Wzorzec i mój".');
+    const list=recs[fk]||[];list.unshift({b:blob,t:Date.now()});recs[fk]=list.slice(0,MAXTAKES);
+    idbPut(fk,recs[fk]);recorder=null;view();note('Nagrano. Naciśnij „Mój głos" albo „Wzorzec i mój".');
   };
   recorder.start();view();note('Nagrywam... powiedz słowo i naciśnij Stop.');
-  setTimeout(()=>{if(recorder&&recorder.state==='recording'&&recKey===key)recorder.stop();},10000);
+  setTimeout(()=>{if(recorder&&recorder.state==='recording'&&recKey===fk)recorder.stop();},10000);
 }
 window.addEventListener('pagehide',()=>{try{if(recStream)recStream.getTracks().forEach(t=>t.stop());}catch(e){}});
-function playRec(key,cb){const b=recs[key];if(!b)return;try{if(curAudio)curAudio.pause();curAudio=new Audio(URL.createObjectURL(b));if(cb)curAudio.onended=cb;curAudio.play();}catch(e){note('Nie udało się odtworzyć nagrania.');}}
-document.addEventListener('change',e=>{if(e.target.id==='voicesel'){S.voice=e.target.value;save();findVoice();say('Cześć, to jest Gadułka');}});
+function playRec(key,i,cb){const x=(recs[rk(key)]||[])[i||0];if(!x)return;try{if(curAudio)curAudio.pause();curAudio=new Audio(URL.createObjectURL(x.b));if(cb)curAudio.onended=cb;curAudio.play();}catch(e){note('Nie udało się odtworzyć nagrania.');}}
+
+/* ---------- Pobieranie nagrań: prosty zip bez kompresji ---------- */
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,d=f.date;
+    const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(lh.buffer,nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(ch.buffer,nm);off+=30+nm.length+sz;
+  }
+  let cds=0;cd.forEach(x=>cds+=x.byteLength);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,end.buffer],{type:'application/zip'});
+}
+const ascii=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^A-Za-z0-9._-]+/g,'_');
+const SNAME={'ż':'z-kropkowane','dż':'dz-kropkowane'};
+async function downloadRecs(){
+  const pre=pid()+'|',files=[],folder=ascii(curName())||'dziecko';
+  for(const fk of Object.keys(recs).filter(k=>k.startsWith(pre))){
+    const key=fk.slice(pre.length),pt=key.split(':');let label;
+    if(pt[0]==='w'){label=(SNAME[pt[1]]||ascii(pt[1]))+'_'+ascii(pt[2]);}
+    else{const m=/^(.+?)(\d+)$/.exec(pt[1]||'');label=(m?(SNAME[m[1]]||ascii(m[1]))+'_zdanie'+(+m[2]+1):ascii(key));}
+    for(const x of recs[fk]){
+      const ext=/mp4/.test(x.b.type)?'m4a':/ogg/.test(x.b.type)?'ogg':'webm',d=new Date(x.t||Date.now());
+      const st=d.toLocaleDateString('sv-SE').replace(/-/g,'')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
+      files.push({name:folder+'/'+label+'_'+st+'.'+ext,data:new Uint8Array(await x.b.arrayBuffer()),date:d});
+    }
+  }
+  if(!files.length){note('Nie ma jeszcze żadnych nagrań tego dziecka.');return;}
+  const url=URL.createObjectURL(makeZip(files)),a=document.createElement('a');
+  a.href=url;a.download='gadulka-'+folder+'-'+today()+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  note('Pobrano '+files.length+' nagrań.');
+}
+
+/* ---------- Profile dzieci ---------- */
+function stopRec(){if(recorder&&recorder.state==='recording')recorder.stop();}
+function switchProfile(id){
+  stopRec();save();R.active=id;S=Object.assign(blank(),lsGet('gadulka-p-'+id)||{});lsSet(ROOT,R);
+  deck=[];mem=null;sentDone={};pos='all';tab=tab;adding=false;chrome();view();
+}
+function addProfile(name){
+  const id='p'+Date.now().toString(36);R.profiles.push({id,name});lsSet('gadulka-p-'+id,blank());switchProfile(id);
+}
+function deleteProfile(){
+  stopRec();const id=pid(),pre=id+'|';
+  Object.keys(recs).filter(k=>k.startsWith(pre)).forEach(k=>{delete recs[k];idbDel(k);});
+  try{localStorage.removeItem('gadulka-p-'+id);}catch(e){}
+  R.profiles=R.profiles.filter(p=>p.id!==id);
+  if(!R.profiles.length){const n='p'+Date.now().toString(36);R.profiles.push({id:n,name:'Dziecko 1'});lsSet('gadulka-p-'+n,blank());}
+  switchProfile(R.profiles[0].id);
+}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='newname')document.querySelector('[data-a="savep"]').click();if(e.target.id==='renname')document.querySelector('[data-a="renp"]').click();});
+document.addEventListener('change',e=>{
+  if(e.target.id==='profsel'){switchProfile(e.target.value);return;}
+  if(e.target.dataset&&e.target.dataset.take){const v=e.target.value;if(v)playRec(e.target.dataset.take,+v);e.target.value='';return;}
+  if(e.target.id==='voicesel'){R.voice=e.target.value;save();findVoice();say('Cześć, to jest Gadułka');}
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r){toggleRec(b.dataset.r);return;}
-  if(b.dataset.pr){playRec(b.dataset.pr);return;}
-  if(b.dataset.cmp){const k=b.dataset.cmp;say(b.dataset.txt,()=>setTimeout(()=>playRec(k),300));return;}
+  if(b.dataset.pr){playRec(b.dataset.pr,0);return;}
+  if(b.dataset.cmp){const k=b.dataset.cmp;say(b.dataset.txt,()=>setTimeout(()=>playRec(k,0),300));return;}
   if(b.dataset.s){S.sound=b.dataset.s;save();pos='all';deck=[];mem=null;chrome();view();return;}
   if(b.dataset.t){tab=b.dataset.t;chrome();view();return;}
   if(b.dataset.p){pos=b.dataset.p;newDeck();view();return;}
@@ -318,6 +421,12 @@ document.addEventListener('click',e=>{
   else if(a==='retry'){tries++;view();note('Powiedz to samo słowo jeszcze raz.');say(deck[idx][0]);}
   else if(a==='again'){newDeck();view();}
   else if(a==='newmem'){newMem();mem.sound=S.sound;view();}
+  else if(a==='addp'){adding=true;profilesUI();}
+  else if(a==='cancelp'){adding=false;profilesUI();}
+  else if(a==='savep'){const n=($('newname').value||'').trim().slice(0,20)||('Dziecko '+(R.profiles.length+1));addProfile(n);}
+  else if(a==='renp'){const n=($('renname').value||'').trim().slice(0,20);if(n){R.profiles.find(p=>p.id===R.active).name=n;save();profilesUI();view();note('Zapisano nazwę.');}}
+  else if(a==='delp'){if(b.dataset.confirm){deleteProfile();}else{b.dataset.confirm='1';b.textContent='Kliknij jeszcze raz, aby usunąć profil '+curName();}}
+  else if(a==='dl'){downloadRecs();}
   else if(a==='reset'){if(b.dataset.confirm){S.stars={};S.days={};save();view();}else{b.dataset.confirm='1';b.textContent='Kliknij jeszcze raz, aby potwierdzić';}}
 });
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
