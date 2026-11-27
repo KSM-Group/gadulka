@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5D8C">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gadułka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Układ: jedna kolumna, wybór głoski u góry, pod nim zakładki z ćwiczeniami. Spokojna, stonowana paleta. */
+:root{
+  --bg:#F4F5F7; --surface:#FFFFFF; --ink:#1D2530; --muted:#5B6675; --line:#D9DEE5;
+  --accent:#2F5D8C; --accent-ink:#FFFFFF; --hl:#F6E7B8; --hl-ink:#2B2410; --rec:#B3382C;
+  --display:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161B; --surface:#1A2027; --ink:#E6EAF0; --muted:#9AA6B5; --line:#2C3541;
+    --accent:#7FAEDD; --accent-ink:#0B1520; --hl:#5A4A1C; --hl-ink:#F6E7B8; --rec:#E8746A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161B; --surface:#1A2027; --ink:#E6EAF0; --muted:#9AA6B5; --line:#2C3541;
+  --accent:#7FAEDD; --accent-ink:#0B1520; --hl:#5A4A1C; --hl-ink:#F6E7B8; --rec:#E8746A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100%}
+b{font-weight:600}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:18px}
+header h1{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.15;margin:0;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--muted)}
+h2{font-family:var(--display);font-weight:500;font-size:20px;margin:0 0 8px;text-wrap:balance}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:48px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:17px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.small{font-size:15px;min-width:0;padding:5px 11px}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.label{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--line)}
+nav.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:10px 2px;font-weight:500;font-size:15px;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pic{font-size:84px;line-height:1.1}
+.word{font-family:var(--display);font-weight:500;font-size:40px;line-height:1.15;overflow-wrap:anywhere}
+mark{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 2px}
+.meta{color:var(--muted);font-size:15px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;width:100%}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;width:100%}
+.btn{padding:10px 16px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary,.btn.good{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[data-r].primary{background:var(--rec);border-color:var(--rec);color:#fff}
+.btn:active{transform:translateY(1px)}
+select.btn{max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.mem{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--line);color:var(--muted);font-family:var(--display);font-size:22px;display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden}
+.mem.open{background:var(--surface);color:var(--ink);border-color:var(--accent)}
+.mem.done{background:var(--surface);border-color:var(--accent);color:var(--ink);opacity:.6}
+.mem .e{font-size:34px}
+.mem .w{font-family:var(--body);font-size:15px;font-weight:500;overflow-wrap:anywhere;line-height:1.1}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.item{flex-wrap:wrap;display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.item p{margin:0}
+.sent{font-size:19px;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-weight:500;font-size:26px;font-variant-numeric:tabular-nums}
+.stars{display:flex;align-items:center;gap:10px;margin:6px 0}
+.stars span:first-child{width:44px;font-weight:500}
+.stars .bar{flex:1}
+.stars span:last-child{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+#live{min-height:22px;text-align:center;color:var(--muted);font-size:15px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media (max-width:400px){.pic{font-size:72px}.word{font-size:34px}nav.tabs button{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gadułka</h1>
+    <p>Ćwiczenia wymowy po polsku</p>
+  </header>
+
+  <p class="note" id="voicehint" hidden></p>
+  <select id="voicesel" class="btn" aria-label="Głos lektora" hidden></select>
+
+  <section aria-label="Wybór głoski">
+    <p class="label">Głoska</p>
+    <div class="chips" id="sounds"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Rodzaj ćwiczenia" id="tabs"></nav>
+
+  <main id="view" class="panel" aria-live="polite"></main>
+  <div id="live" role="status"></div>
+
+  <p class="note">Aplikacja wspiera codzienne powtarzanie i nie zastępuje pracy z logopedą. Postępy zapisują się tylko w tej przeglądarce.</p>
+</div>
+
+<script>
+const SOUNDS=['s','z','c','dz','sz','ż','cz','dż','r','l','k','g'];
+// słowo, obrazek, pozycja głoski: n = początek, m = środek, w = koniec
+const WORDS={
+ s:[['sowa','🦉','n'],['słoń','🐘','n'],['sok','🧃','n'],['sanki','🛷','n'],['masło','🧈','m'],['basen','🏊','m'],['kostka','🎲','m'],['las','🌲','w'],['nos','👃','w'],['ananas','🍍','w']],
+ z:[['zebra','🦓','n'],['zegar','🕒','n'],['zamek','🏰','n'],['zupa','🍲','n'],['koza','🐐','m'],['wazon','🏺','m'],['gwiazda','⭐','m'],['arbuz','🍉','w'],['obraz','🖼️','w'],['mróz','❄️','w']],
+ c:[['cebula','🧅','n'],['cytryna','🍋','n'],['cukierki','🍬','n'],['cyrk','🎪','n'],['owca','🐑','m'],['ulica','🛣️','m'],['palec','👆','w'],['koc','🛏️','w']],
+ dz:[['dzwon','🔔','n'],['dzik','🐗','n'],['dzban','🏺','n'],['dzwonek','🛎️','n']],
+ sz:[['szafa','🗄️','n'],['szalik','🧣','n'],['szachy','♟️','n'],['szklanka','🥛','n'],['myszka','🐭','m'],['gruszka','🍐','m'],['koszula','👕','m'],['kapelusz','🎩','w'],['kosz','🧺','w']],
+ ż:[['żaba','🐸','n'],['żyrafa','🦒','n'],['żarówka','💡','n'],['żółw','🐢','n'],['łyżka','🥄','m'],['kałuża','💧','m'],['nożyce','✂️','m'],['jeż','🦔','w'],['wąż','🐍','w'],['nóż','🔪','w']],
+ cz:[['czapka','🧢','n'],['czajnik','🫖','n'],['czekolada','🍫','n'],['czereśnie','🍒','n'],['kaczka','🦆','m'],['tęcza','🌈','m'],['kluczyk','🔑','m'],['klucz','🗝️','w'],['miecz','⚔️','w']],
+ dż:[['dżem','🍓','n'],['dżungla','🌴','n'],['dżdżownica','🪱','n'],['dżinsy','👖','n'],['dżokej','🏇','n']],
+ r:[['rak','🦞','n'],['ryba','🐟','n'],['rower','🚲','n'],['rakieta','🚀','n'],['róża','🌹','n'],['kura','🐔','m'],['tygrys','🐅','m'],['korona','👑','m'],['parasol','☂️','m'],['zegar','🕒','w'],['komar','🦟','w'],['sweter','🧥','w']],
+ l:[['lalka','🪆','n'],['lody','🍦','n'],['lis','🦊','n'],['lew','🦁','n'],['balon','🎈','m'],['klocki','🧱','m'],['kalosze','🥾','m'],['motyl','🦋','w'],['hotel','🏨','w']],
+ k:[['kot','🐱','n'],['krowa','🐄','n'],['kwiat','🌷','n'],['kawa','☕','n'],['okno','🪟','m'],['mleko','🥛','m'],['bluzka','👚','m'],['smok','🐉','w'],['ptak','🐦','w'],['zamek','🏰','w']],
+ g:[['gruszka','🍐','n'],['gitara','🎸','n'],['góra','⛰️','n'],['gołąb','🕊️','n'],['gwiazda','⭐','n'],['noga','🦵','m'],['magnes','🧲','m'],['pingwin','🐧','m'],['kogut','🐓','m'],['ogórek','🥒','m']]
+};
+const SENT={
+ s:['Sowa siedzi na sośnie.','Sebastian sprząta salon.'],
+ z:['Zebra zjada zielone zioła.','Zosia zamyka zamek.'],
+ c:['Cebula leży na półce.','Cyrk ma cztery cyrkowe konie.'],
+ dz:['Dzik dzwoni dzwonkiem.','Dzwon dzwoni w dzwonnicy.'],
+ sz:['Szymon szuka szalika w szafie.','Szary szop szoruje szklankę.'],
+ ż:['Żaba żegna żółwia.','Żyrafa żuje żołędzie.'],
+ cz:['Czarny czajnik czeka na czapkę.','Czereśnie czerwienieją w czerwcu.'],
+ dż:['Dżokej je dżem.','Dżdżownica lubi dżdżyste dni.'],
+ r:['Rak ryczy w rowie.','Rybak robi rakietę.'],
+ l:['Lala lubi lody.','Lew leży w lesie.'],
+ k:['Kot kupuje kawę.','Krowa kopie kamień.'],
+ g:['Gołąb gra na gitarze.','Gąska gwiżdże głośno.']
+};
+const GYM=[
+ ['Szeroki uśmiech','Uśmiechnij się szeroko, nie pokazuj zębów. Policz do pięciu.',5],
+ ['Ryjek','Wyciągnij usta do przodu jak trąbka. Policz do pięciu.',5],
+ ['Uśmiech i ryjek na zmianę','Przełączaj uśmiech i ryjek, wolno i wyraźnie.',8],
+ ['Język do nosa','Wysuń język i unieś jego czubek w stronę nosa.',6],
+ ['Język do brody','Wysuń język i opuść jego czubek w stronę brody.',6],
+ ['Język w kółko','Oblizuj wargi dookoła, najpierw w jedną, potem w drugą stronę.',5],
+ ['Konik','Przyklej język do podniebienia i kląskaj głośno jak koń.',10],
+ ['Silnik','Wibruj językiem za górnymi zębami: „drrr”, jak motor.',5],
+ ['Dmuchanie','Dmuchnij na kawałek papieru lub piórko, żeby się poruszyło.',5]
+];
+const POS={all:'Wszystkie',n:'Początek',m:'Środek',w:'Koniec'};
+const TAB=[['cards','Karty'],['memory','Memory'],['sent','Zdania'],['gym','Buzia'],['prog','Postępy']];
+const TOK=['dzi','dż','dz','sz','cz','rz','ch','si','ci','zi','ni','dź'];
+
+const today=()=>new Date().toLocaleDateString('sv-SE');
+let S={sound:'s',stars:{},days:{},gym:{date:'',n:{}}};
+try{const raw=localStorage.getItem('gadulka-v1'); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem('gadulka-v1',JSON.stringify(S));}catch(e){}};
+let tries=0,tab='cards', pos='all', deck=[], idx=0, done=0, mem=null, sentDone={};
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toks(w){const out=[];let i=0;w=w.toLowerCase();
+  while(i<w.length){let t=null;
+    for(const n of [3,2]){const c=w.substr(i,n);if(c.length===n&&TOK.includes(c)){t=c;break;}}
+    if(!t)t=w[i];out.push(t);i+=t.length;}
+  return out;}
+const hl=(w,snd)=>toks(w).map(t=>t===snd?'<mark>'+esc(t)+'</mark>':esc(t)).join('');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let plVoice=null;
+const FEM=/zosia|zofia|paulina|ewa|agnieszka|maja|monika|google polski|female|kobiet/i, MALE=/adam|jan\b|krzysztof|marek|piotr|jacek|male\b|m[eę]sk/i;
+function score(v){let s=0;if(FEM.test(v.name))s+=10;if(MALE.test(v.name))s-=20;if(/natural|online|neural|enhanced|premium/i.test(v.name))s+=5;return s;}
+function plVoices(){try{return speechSynthesis.getVoices().filter(x=>/^pl([-_]|$)/i.test(x.lang)).sort((a,b)=>score(b)-score(a));}catch(e){return [];}}
+function findVoice(){const l=plVoices();plVoice=l.find(x=>x.name===S.voice)||l[0]||null;return plVoice;}
+function voiceUI(){const el=$('voicesel');if(!el)return;const l=plVoices();el.hidden=l.length<2;if(l.length<2)return;
+  el.innerHTML='<option disabled>Wybierz głos</option>'+l.map(v=>`<option value="${esc(v.name)}" ${plVoice&&v.name===plVoice.name?'selected':''}>${esc(v.name.replace(/^Microsoft |^Google /,''))}</option>`).join('');}
+try{findVoice();speechSynthesis.addEventListener('voiceschanged',()=>{findVoice();hint();});}catch(e){}
+const HELP='Brak polskiego głosu w tym urządzeniu. Android: Ustawienia > Synteza mowy > język Polski. iPhone: Ustawienia > Dostępność > Treść czytana > Głosy > Polski. Komputer: dodaj polski pakiet głosowy w ustawieniach systemu.';
+function hint(){voiceUI();const h=$('voicehint');if(!h)return;let none=false;try{none=speechSynthesis.getVoices().length>0&&!plVoice;}catch(e){none=true;}h.hidden=!none;h.textContent=none?HELP+' Ćwiczenia działają też bez dźwięku.':'';}
+function say(text,cb){
+  try{
+    if(!('speechSynthesis' in window))throw new Error('no tts');
+    findVoice();
+    if(!plVoice&&speechSynthesis.getVoices().length){note(HELP);hint();return;}
+    const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';if(plVoice)u.voice=plVoice;u.rate=.85;u.pitch=1.1;if(cb)u.onend=cb;
+    u.onerror=()=>note(HELP);
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){note('Ta przeglądarka nie potrafi czytać na głos. Ćwiczenia działają bez dźwięku, podpowiedź czytaj sam lub z rodzicem.');}
+}
+function note(t){$('live').textContent=t;}
+function award(n){S.stars[S.sound]=(S.stars[S.sound]||0)+n;S.days[today()]=(S.days[today()]||0)+n;save();}
+function streak(){let d=new Date(),c=0;if(!S.days[d.toLocaleDateString('sv-SE')])d.setDate(d.getDate()-1);
+  while(S.days[d.toLocaleDateString('sv-SE')]){c++;d.setDate(d.getDate()-1);}return c;}
+
+function words(){const all=WORDS[S.sound];const f=pos==='all'?all:all.filter(w=>w[2]===pos);return f.length?f:all;}
+function newDeck(){deck=shuffle(words()).slice(0,10);idx=0;done=0;tries=0;}
+function newMem(){const w=shuffle(WORDS[S.sound]).slice(0,Math.min(6,WORDS[S.sound].length));
+  const cards=[];w.forEach(x=>{cards.push({k:x[0],t:'e',v:x[1]});cards.push({k:x[0],t:'w',v:x[0]});});
+  mem={cards:shuffle(cards),open:[],matched:new Set(),moves:0,lock:false,total:w.length};}
+
+function chrome(){
+  $('sounds').innerHTML=SOUNDS.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===S.sound}">${s.toUpperCase()}</button>`).join('');
+  $('tabs').innerHTML=TAB.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');
+}
+function posChips(){
+  const has=new Set(WORDS[S.sound].map(w=>w[2]));
+  return '<div class="chips" style="margin-bottom:14px">'+Object.keys(POS).map(k=>`<button class="chip small" data-p="${k}" aria-pressed="${k===pos}" ${k!=='all'&&!has.has(k)?'disabled':''}>${POS[k]}</button>`).join('')+'</div>';
+}
+
+function view(){
+  const v=$('view');note('');
+  if(tab==='cards'){
+    if(!deck.length)newDeck();
+    if(idx>=deck.length){
+      v.innerHTML=`<div class="card"><h2>Seria skończona</h2><p class="meta">Przećwiczone słowa z głoską ${S.sound.toUpperCase()}: ${done}</p><div class="row"><button class="btn primary" data-a="again">Nowa seria</button></div></div>`;return;}
+    const c=deck[idx];
+    v.innerHTML=posChips()+`<div class="card">
+      <div class="pic" aria-hidden="true">${c[1]}</div>
+      <div class="word">${hl(c[0],S.sound)}</div>
+      <p class="meta">Karta ${idx+1} z ${deck.length}${tries?' · próba '+(tries+1):''}</p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${deck.length}" aria-valuenow="${idx}"><i style="width:${idx/deck.length*100}%"></i></div>
+      <div class="row">
+        <button class="btn" data-a="say">Posłuchaj</button>
+        <button class="btn" data-a="retry">Jeszcze raz</button>
+        <button class="btn good" data-a="ok">Wyszło dobrze</button>
+      </div>${recRow('w:'+S.sound+':'+c[0],c[0])}</div>`;
+  }else if(tab==='memory'){
+    if(!mem||mem.sound!==S.sound){newMem();mem.sound=S.sound;}
+    const won=mem.matched.size===mem.total;
+    v.innerHTML=`<h2>Połącz obrazek ze słowem</h2><p class="meta">Odkrywaj po dwie karty i czytaj słowa na głos. Ruchy: ${mem.moves}</p>
+      <div class="grid" style="margin-top:12px">`+mem.cards.map((c,i)=>{
+        const shown=mem.open.includes(i)||mem.matched.has(c.k);
+        const cls=mem.matched.has(c.k)?'mem done':shown?'mem open':'mem';
+        const face=shown?(c.t==='e'?`<span class="e">${c.v}</span>`:`<span class="w">${hl(c.v,S.sound)}</span>`):'?';
+        return `<button class="${cls}" data-m="${i}" aria-label="${shown?esc(c.v):'Zakryta karta'}">${face}</button>`;}).join('')+
+      `</div>`+(won?`<div class="row"><p>Wszystkie pary odnalezione w ${mem.moves} ruchach.</p></div>`:'')+
+      `<div class="row"><button class="btn primary" data-a="newmem">Nowa gra</button></div>`;
+  }else if(tab==='sent'){
+    v.innerHTML=`<h2>Powtórz zdanie</h2><p class="meta" style="margin-bottom:12px">Mów wolno i wyraźnie. Podświetlona jest ćwiczona głoska.</p><ul class="list">`+
+      SENT[S.sound].map((t,i)=>{const k=S.sound+i;return `<li class="item"><p class="sent">${t.split(' ').map(w=>hl(w.replace(/[.,]/g,''),S.sound)+(/[.,]$/.test(w)?w.slice(-1):'')).join(' ')}</p>
+      <span class="row" style="margin:0;width:auto;flex-wrap:nowrap"><button class="btn" data-say="${esc(t)}" aria-label="Posłuchaj">▶</button><button class="btn ${sentDone[k]?'good':''}" data-sd="${k}">${sentDone[k]?'Zrobione':'Powtórzone'}</button></span>${recRow('z:'+k,t)}</li>`;}).join('')+`</ul>`;
+  }else if(tab==='gym'){
+    if(S.gym.date!==today()){S.gym={date:today(),n:{}};save();}
+    v.innerHTML=`<h2>Gimnastyka buzi i języka</h2><p class="meta" style="margin-bottom:12px">Zrób to przed lustrem, zanim zaczniesz ćwiczyć głoski. Klikaj po każdym powtórzeniu.</p><ul class="list">`+
+      GYM.map((g,i)=>{const n=S.gym.n[i]||0;const ok=n>=g[2];return `<li class="item"><div><p><b>${g[0]}</b></p><p class="meta">${g[1]}</p></div>
+      <button class="btn ${ok?'good':''}" data-g="${i}" aria-label="Powtórzenie: ${g[0]}">${ok?'Gotowe':n+' / '+g[2]}</button></li>`;}).join('')+`</ul>`;
+  }else{
+    const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
+    const max=Math.max(10,...Object.values(S.stars));
+    v.innerHTML=`<h2>Twoje postępy</h2><div class="stats">
+      <div class="stat"><b>${S.days[today()]||0}</b><span class="meta">dziś</span></div>
+      <div class="stat"><b>${streak()}</b><span class="meta">dni z rzędu</span></div>
+      <div class="stat"><b>${total}</b><span class="meta">punktów</span></div></div>`+
+      SOUNDS.map(s=>{const n=S.stars[s]||0;return `<div class="stars"><span>${s.toUpperCase()}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><span>${n}</span></div>`;}).join('')+
+      `<div class="row"><button class="btn" data-a="reset">Wyzeruj postępy</button></div>`;
+  }
+}
+
+/* ---------- Nagrywanie (wymaga mikrofonu; działa lokalnie) ---------- */
+const recs={};let recorder=null,recKey=null,recStream=null,db=null,curAudio=null;
+function recRow(key,text){
+  const on=recorder&&recKey===key;
+  return `<div class="row">`+(on?`<button class="btn primary" data-r="${esc(key)}">■ Stop</button>`:`<button class="btn" data-r="${esc(key)}">● Nagraj</button>`)+
+    (recs[key]&&!on?`<button class="btn" data-pr="${esc(key)}">Mój głos</button><button class="btn" data-cmp="${esc(key)}" data-txt="${esc(text)}">Wzorzec i mój</button>`:'')+`</div>`;
+}
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('gadulka-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>{db=r.result;res(db);};r.onerror=()=>res(null);}catch(e){res(null);}});}
+function idbPut(k,b){if(!db)return;try{db.transaction('rec','readwrite').objectStore('rec').put(b,k);}catch(e){}}
+function idbAll(){return idbOpen().then(d=>new Promise(res=>{if(!d)return res();try{const req=d.transaction('rec').objectStore('rec').openCursor();req.onsuccess=()=>{const c=req.result;if(c){recs[c.key]=c.value;c.continue();}else res();};req.onerror=()=>res();}catch(e){res();}}));}
+async function toggleRec(key){
+  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){note('Ta przeglądarka nie obsługuje nagrywania. Użyj Chrome, Edge lub Firefox.');return;}
+  try{if(!recStream||!recStream.getAudioTracks().some(t=>t.readyState==='live'))recStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){note('Brak dostępu do mikrofonu. Zezwól na mikrofon w przeglądarce. Jeśli plik otwierasz z dysku, uruchom go przez localhost (instrukcja w pliku START.txt).');return;}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[];recorder=new MediaRecorder(recStream,mime?{mimeType:mime}:{});recKey=key;
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+    recs[key]=blob;idbPut(key,blob);recorder=null;view();note('Nagrano. Naciśnij „Mój głos" albo „Wzorzec i mój".');
+  };
+  recorder.start();view();note('Nagrywam... powiedz słowo i naciśnij Stop.');
+  setTimeout(()=>{if(recorder&&recorder.state==='recording'&&recKey===key)recorder.stop();},10000);
+}
+window.addEventListener('pagehide',()=>{try{if(recStream)recStream.getTracks().forEach(t=>t.stop());}catch(e){}});
+function playRec(key,cb){const b=recs[key];if(!b)return;try{if(curAudio)curAudio.pause();curAudio=new Audio(URL.createObjectURL(b));if(cb)curAudio.onended=cb;curAudio.play();}catch(e){note('Nie udało się odtworzyć nagrania.');}}
+document.addEventListener('change',e=>{if(e.target.id==='voicesel'){S.voice=e.target.value;save();findVoice();say('Cześć, to jest Gadułka');}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r){toggleRec(b.dataset.r);return;}
+  if(b.dataset.pr){playRec(b.dataset.pr);return;}
+  if(b.dataset.cmp){const k=b.dataset.cmp;say(b.dataset.txt,()=>setTimeout(()=>playRec(k),300));return;}
+  if(b.dataset.s){S.sound=b.dataset.s;save();pos='all';deck=[];mem=null;chrome();view();return;}
+  if(b.dataset.t){tab=b.dataset.t;chrome();view();return;}
+  if(b.dataset.p){pos=b.dataset.p;newDeck();view();return;}
+  if(b.dataset.say){say(b.dataset.say);return;}
+  if(b.dataset.sd){const k=b.dataset.sd;if(!sentDone[k]){sentDone[k]=1;award(1);}view();return;}
+  if(b.dataset.g){const i=+b.dataset.g;S.gym.n[i]=(S.gym.n[i]||0)+1;if(S.gym.n[i]===GYM[i][2]){S.days[today()]=(S.days[today()]||0)+1;}save();view();return;}
+  if(b.dataset.m!==undefined){
+    const i=+b.dataset.m,c=mem.cards[i];
+    if(mem.lock||mem.open.includes(i)||mem.matched.has(c.k))return;
+    mem.open.push(i);if(c.t==='w')say(c.v);
+    if(mem.open.length===2){
+      mem.moves++;const [a,d]=mem.open.map(x=>mem.cards[x]);
+      if(a.k===d.k){mem.matched.add(a.k);mem.open=[];if(mem.matched.size===mem.total)award(2);}
+      else{mem.lock=true;view();setTimeout(()=>{mem.open=[];mem.lock=false;view();},900);return;}
+    }
+    view();return;}
+  const a=b.dataset.a;
+  if(a==='say')say(deck[idx][0]);
+  else if(a==='ok'){award(1);done++;idx++;tries=0;view();}
+  else if(a==='retry'){tries++;view();note('Powiedz to samo słowo jeszcze raz.');say(deck[idx][0]);}
+  else if(a==='again'){newDeck();view();}
+  else if(a==='newmem'){newMem();mem.sound=S.sound;view();}
+  else if(a==='reset'){if(b.dataset.confirm){S.stars={};S.days={};save();view();}else{b.dataset.confirm='1';b.textContent='Kliknij jeszcze raz, aby potwierdzić';}}
+});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+chrome();view();hint();setTimeout(hint,800);
+idbAll().then(()=>view());
+</script>
+</body>
+</html>

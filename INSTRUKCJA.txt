@@ -1,0 +1,14 @@
+GADUŁKA NA GITHUB PAGES (aplikacja na telefon i komputer)
+
+1. Wejdź na github.com i zaloguj się. Kliknij "+" > "New repository".
+2. Nazwa: gadulka. Widoczność: Public. Zaznacz "Add a README file". Kliknij "Create repository".
+3. W repozytorium: "Add file" > "Upload files". Wgraj WSZYSTKIE pliki z tej paczki (index.html, sw.js, manifest.webmanifest i cztery pliki .png).
+   Na telefonie: jeśli nie widzisz przycisku, w Chrome włącz "Wersja na komputer" (menu ⋮).
+   Kliknij "Commit changes".
+4. Settings > Pages. W "Build and deployment" wybierz: Source "Deploy from a branch", Branch "main", folder "/ (root)". Zapisz.
+5. Po 1-2 minutach adres to: https://TWOJ-LOGIN.github.io/gadulka/
+6. Na Androidzie otwórz ten adres w Chrome, menu ⋮ > "Zainstaluj aplikację" (albo "Dodaj do ekranu głównego"). Ikona Gadułki pojawi się na ekranie.
+7. Przy pierwszym nagrywaniu wybierz "Zezwalaj przy każdej wizycie" lub "Zezwalaj". Zgoda zostanie zapamiętana.
+
+Po pierwszym otwarciu aplikacja działa bez internetu. Nagrania zostają tylko na Twoim urządzeniu.
+Repozytorium jest publiczne, ale zawiera tylko aplikację. Twoje nagrania i postępy nigdy tam nie trafiają.
