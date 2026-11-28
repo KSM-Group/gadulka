@@ -120,20 +120,20 @@ input.btn{font:inherit;color:inherit;min-width:0;flex:1 1 140px;cursor:text;back
 
 <script>
 const SOUNDS=['s','z','c','dz','sz','ż','cz','dż','r','l','k','g'];
-// słowo, obrazek, pozycja głoski: n = początek, m = środek, w = koniec
+// słowo i obrazek (pusty = słowo bez obrazka); pozycja głoski jest liczona automatycznie
 const WORDS={
- s:[['sowa','🦉','n'],['słoń','🐘','n'],['sok','🧃','n'],['sanki','🛷','n'],['masło','🧈','m'],['basen','🏊','m'],['kostka','🎲','m'],['las','🌲','w'],['nos','👃','w'],['ananas','🍍','w']],
- z:[['zebra','🦓','n'],['zegar','🕒','n'],['zamek','🏰','n'],['zupa','🍲','n'],['koza','🐐','m'],['wazon','🏺','m'],['gwiazda','⭐','m'],['arbuz','🍉','w'],['obraz','🖼️','w'],['mróz','❄️','w']],
- c:[['cebula','🧅','n'],['cytryna','🍋','n'],['cukierki','🍬','n'],['cyrk','🎪','n'],['owca','🐑','m'],['ulica','🛣️','m'],['palec','👆','w'],['koc','🛏️','w']],
- dz:[['dzwon','🔔','n'],['dzik','🐗','n'],['dzban','🏺','n'],['dzwonek','🛎️','n']],
- sz:[['szafa','🗄️','n'],['szalik','🧣','n'],['szachy','♟️','n'],['szklanka','🥛','n'],['myszka','🐭','m'],['gruszka','🍐','m'],['koszula','👕','m'],['kapelusz','🎩','w'],['kosz','🧺','w']],
- ż:[['żaba','🐸','n'],['żyrafa','🦒','n'],['żarówka','💡','n'],['żółw','🐢','n'],['łyżka','🥄','m'],['kałuża','💧','m'],['nożyce','✂️','m'],['jeż','🦔','w'],['wąż','🐍','w'],['nóż','🔪','w']],
- cz:[['czapka','🧢','n'],['czajnik','🫖','n'],['czekolada','🍫','n'],['czereśnie','🍒','n'],['kaczka','🦆','m'],['tęcza','🌈','m'],['kluczyk','🔑','m'],['klucz','🗝️','w'],['miecz','⚔️','w']],
- dż:[['dżem','🍓','n'],['dżungla','🌴','n'],['dżdżownica','🪱','n'],['dżinsy','👖','n'],['dżokej','🏇','n']],
- r:[['rak','🦞','n'],['ryba','🐟','n'],['rower','🚲','n'],['rakieta','🚀','n'],['róża','🌹','n'],['kura','🐔','m'],['tygrys','🐅','m'],['korona','👑','m'],['parasol','☂️','m'],['zegar','🕒','w'],['komar','🦟','w'],['sweter','🧥','w']],
- l:[['lalka','🪆','n'],['lody','🍦','n'],['lis','🦊','n'],['lew','🦁','n'],['balon','🎈','m'],['klocki','🧱','m'],['kalosze','🥾','m'],['motyl','🦋','w'],['hotel','🏨','w']],
- k:[['kot','🐱','n'],['krowa','🐄','n'],['kwiat','🌷','n'],['kawa','☕','n'],['okno','🪟','m'],['mleko','🥛','m'],['bluzka','👚','m'],['smok','🐉','w'],['ptak','🐦','w'],['zamek','🏰','w']],
- g:[['gruszka','🍐','n'],['gitara','🎸','n'],['góra','⛰️','n'],['gołąb','🕊️','n'],['gwiazda','⭐','n'],['noga','🦵','m'],['magnes','🧲','m'],['pingwin','🐧','m'],['kogut','🐓','m'],['ogórek','🥒','m']]
+ 's':[['sowa','🦉'],['słoń','🐘'],['sok','🧃'],['sanki','🛷'],['sałata','🥬'],['sól','🧂'],['sala',''],['samolot','✈️'],['samochód','🚗'],['sklep','🏪'],['słońce','☀️'],['ser','🧀'],['sweter','🧥'],['stół','🪑'],['statek','🚢'],['sukienka','👗'],['spodnie','👖'],['słoik','🫙'],['smok','🐉'],['sen','😴'],['struś',''],['strażak','🧑‍🚒'],['skarpetki','🧦'],['skrzynia',''],['sernik','🍰'],['masło','🧈'],['basen','🏊'],['kostka','🎲'],['pasta',''],['miasto','🏙️'],['wiosna','🌱'],['rosół','🍲'],['pustynia','🏜️'],['pies','🐕'],['pasek',''],['kasa',''],['osa',''],['maska','🎭'],['kosa',''],['piosenka','🎵'],['pisanka','🥚'],['kolczasty',''],['paski',''],['las','🌲'],['nos','👃'],['ananas','🍍'],['autobus','🚌'],['kaktus','🌵'],['kompas','🧭'],['czas','⏰'],['bus','🚐'],['kwas',''],['wąs',''],['głos',''],['sos',''],['bas',''],['atlas','']],
+ 'z':[['zebra','🦓'],['zegar','🕒'],['zamek','🏰'],['zupa','🍲'],['zając','🐇'],['zeszyt','📓'],['zoo',''],['zabawka','🧸'],['zdjęcie','📷'],['zegarek','⌚'],['złoty',''],['zakupy','🛒'],['zmywarka',''],['zagadka','🧩'],['zadanie',''],['zatoka',''],['zapałki',''],['zaproszenie','✉️'],['zamrażarka',''],['zakładka','🔖'],['koza','🐐'],['wazon','🏺'],['gwiazda','⭐'],['gazeta','📰'],['mazak','🖍️'],['brzoza','🌳'],['pizza','🍕'],['lizak','🍭'],['rozmowa','💬'],['wózek',''],['kozaki','👢'],['mozaika',''],['bazylia','🌿'],['jazda',''],['wizyta',''],['okazja',''],['pazur',''],['bazar','']],
+ 'c':[['cebula','🧅'],['cytryna','🍋'],['cukierki','🍬'],['cyrk','🎪'],['cegła','🧱'],['cyfra','🔢'],['cel','🎯'],['cena','💲'],['cyklista','🚴'],['cykl',''],['cement',''],['cesarz',''],['cynamon',''],['cytat',''],['cyranka',''],['owca','🐑'],['ulica','🛣️'],['tablica','🪧'],['pacynka','🧸'],['policja','🚔'],['ocean','🌊'],['plecak','🎒'],['stolica','🏛️'],['kocur','🐈'],['słońce','☀️'],['proca',''],['ręce',''],['noce',''],['tace',''],['koce',''],['lecę',''],['walec',''],['palec','👆'],['koc','🛏️'],['piec','🔥'],['taniec','💃'],['koniec',''],['kupiec',''],['zając','🐇'],['lec','']],
+ 'dz':[['dzwon','🔔'],['dzban','🏺'],['dzwonek','🛎️'],['dzwonnica','⛪'],['dzwonić','📞'],['dzbanek','🫖'],['dzwonnik',''],['rodzynki','🍇'],['jedzenie','🍽️'],['chodzę',''],['siedzę',''],['widzę',''],['wiedza',''],['miedza','']],
+ 'sz':[['szafa','🗄️'],['szalik','🧣'],['szachy','♟️'],['szklanka','🥛'],['szyszka',''],['szpinak','🥬'],['szynka','🥓'],['sztuka',''],['szuflada',''],['szkoła','🏫'],['szafir',''],['szablon',''],['szelki',''],['szorty','🩳'],['szpital','🏥'],['szpilka','📌'],['szampon','🧴'],['szary',''],['szeroki',''],['szybki',''],['szyba',''],['szyfr',''],['szlafrok',''],['szosa','🛣️'],['szop',''],['myszka','🐭'],['gruszka','🍐'],['koszula','👕'],['kaszka',''],['kiszka',''],['wieszak',''],['koszyk','🧺'],['mieszkanie','🏠'],['koszulka','👕'],['ptaszek','🐦'],['maszyna','⚙️'],['uszy','👂'],['paszport','🛂'],['poduszka','🛏️'],['groszek',''],['okruszek',''],['kosz','🧺'],['kapelusz','🎩'],['mysz','🐭'],['tusz','🖋️'],['plusz','🧸']],
+ 'ż':[['żaba','🐸'],['żyrafa','🦒'],['żarówka','💡'],['żółw','🐢'],['żuk','🪲'],['żelazko',''],['żagiel','⛵'],['żaglówka','⛵'],['żółty','💛'],['żaluzje',''],['żyletka',''],['rzeka','🏞️'],['rzodkiewka',''],['rzepa',''],['rzęsy',''],['żurek',''],['żmija','🐍'],['żłobek',''],['życie',''],['żywopłot',''],['łyżka','🥄'],['kałuża','💧'],['nożyce','✂️'],['jeżyk',''],['wieża','🗼'],['piżama',''],['kożuch',''],['jeżyna','🫐'],['krzesło','🪑'],['grzyb','🍄'],['drzewo','🌳'],['krzyż','✝️'],['burza','⛈️'],['strażak','🧑‍🚒'],['morze','🌊'],['garaż','🚗'],['bagaż','🧳'],['drzwi','🚪'],['grzebień',''],['jeż','🦔'],['wąż','🐍'],['nóż','🔪'],['talerz','🍽️'],['lekarz','👨‍⚕️'],['twarz','😀'],['rycerz',''],['pasterz',''],['harcerz',''],['piekarz','']],
+ 'cz':[['czapka','🧢'],['czajnik','🫖'],['czekolada','🍫'],['czereśnie','🍒'],['czas','⏰'],['czerwony','🔴'],['czarny','⚫'],['czytać','📖'],['czoło',''],['czosnek','🧄'],['czwartek',''],['cztery',''],['czółno',''],['czubek',''],['czysty','🧼'],['czarownica','🧙'],['czapla',''],['czterej',''],['kaczka','🦆'],['tęcza','🌈'],['kluczyk','🔑'],['ręcznik',''],['piłeczka','⚽'],['biedroneczka','🐞'],['wycieczka','🚌'],['poczta','📮'],['pączek','🍩'],['liczba','🔢'],['uczeń','🧑‍🎓'],['łyżeczka','🥄'],['pieczarka','🍄'],['pieczywo','🍞'],['oczy','👀'],['dziewczynka','👧'],['tabliczka','🍫'],['klucz','🗝️'],['miecz','⚔️'],['płacz','😢'],['mecz','⚽'],['lecz','']],
+ 'dż':[['dżem','🍓'],['dżungla','🌴'],['dżdżownica','🪱'],['dżinsy','👖'],['dżokej','🏇'],['dżudo','🥋'],['dżentelmen','🎩'],['dżoker','🃏'],['dżinsowy',''],['dżdżysty',''],['gadżet','📱'],['budżet','💰'],['bandżo','🪕'],['drożdże','🍞'],['brydż','']],
+ 'r':[['rak','🦞'],['ryba','🐟'],['rower','🚲'],['rakieta','🚀'],['róża','🌹'],['rura',''],['ryż','🍚'],['rolki','🛼'],['robot','🤖'],['radio','📻'],['ręka','✋'],['rękawiczki','🧤'],['rodzina','👪'],['rana','🩹'],['rosa','💧'],['rysunek','🎨'],['rekin','🦈'],['rybak','🎣'],['rama','🖼️'],['robak','🐛'],['rogal','🥐'],['rok',''],['reklama',''],['raz',''],['rodeo',''],['kura','🐔'],['tygrys','🐅'],['korona','👑'],['parasol','☂️'],['pomarańcza','🍊'],['gruszka','🍐'],['truskawka','🍓'],['marchewka','🥕'],['arbuz','🍉'],['torba','👜'],['tort','🎂'],['karta','🃏'],['kartka','📝'],['krowa','🐄'],['kredki','🖍️'],['trawa','🌿'],['drabina','🪜'],['broda','🧔'],['brokuł','🥦'],['prezent','🎁'],['gra','🎮'],['krab','🦀'],['trójkąt','🔺'],['prosię','🐖'],['kruk',''],['frytki','🍟'],['borsuk','🦡'],['goryl','🦍'],['zebra','🦓'],['żyrafa','🦒'],['serce','❤️'],['kurtka','🧥'],['ogórek','🥒'],['pokrywka',''],['ser','🧀'],['sweter','🧥'],['zegar','🕒'],['komar','🦟'],['motor','🏍️'],['traktor','🚜'],['doktor','👨‍⚕️'],['wiatr','🌬️'],['cukier','🍬'],['pomidor','🍅'],['kalafior','🥦'],['kolor','🎨']],
+ 'l':[['lalka','🪆'],['lody','🍦'],['lis','🦊'],['lew','🦁'],['lampa','💡'],['las','🌲'],['lato','☀️'],['lizak','🍭'],['lupa','🔍'],['lina',''],['lodówka',''],['latawiec','🪁'],['lekarz','👨‍⚕️'],['lustro','🪞'],['lemoniada','🍋'],['liść','🍃'],['list','✉️'],['lotnisko',''],['lornetka',''],['lekcja',''],['lód','🧊'],['laptop','💻'],['lokomotywa','🚂'],['lwica',''],['lilia',''],['ludzie',''],['balon','🎈'],['klocki','🧱'],['kalosze','🥾'],['pilot',''],['kolor','🎨'],['ulica','🛣️'],['szklanka','🥛'],['plaża','🏖️'],['plecak','🎒'],['klucz','🔑'],['flaga','🏁'],['klawiatura','⌨️'],['polana',''],['pelikan',''],['delfin','🐬'],['wilk','🐺'],['kolano',''],['tulipan','🌷'],['wielbłąd','🐪'],['telefon','📱'],['talerz','🍽️'],['ślimak','🐌'],['kalendarz','📅'],['okulary','👓'],['plastelina',''],['motyl','🦋'],['hotel','🏨'],['szpital','🏥'],['szal','🧣'],['cel','🎯'],['koral',''],['pastel',''],['portal',''],['sól','🧂'],['chmiel','']],
+ 'k':[['kot','🐱'],['kura','🐔'],['kwiat','🌷'],['kawa','☕'],['krowa','🐄'],['klucz','🔑'],['kapelusz','🎩'],['kanapa','🛋️'],['kapusta','🥬'],['karta','🃏'],['kasztan','🌰'],['komputer','💻'],['koło','⭕'],['koń','🐴'],['kosz','🧺'],['koparka','🏗️'],['kolor','🎨'],['kominek','🔥'],['kogut','🐓'],['komar','🦟'],['koala','🐨'],['kokos','🥥'],['koszulka','👕'],['kwadrat','🟦'],['kubek',''],['kuchnia','🍳'],['kukurydza','🌽'],['kamień','🪨'],['kangur','🦘'],['krab','🦀'],['krokodyl','🐊'],['koza','🐐'],['koc','🛏️'],['kapcie','🩴'],['książka','📖'],['klocki','🧱'],['okno','🪟'],['mleko','🥛'],['bluzka','👚'],['ręka','✋'],['pokój','🚪'],['rękawiczka','🧤'],['jabłko','🍎'],['jajko','🥚'],['bułka','🥖'],['łyżka','🥄'],['poduszka','🛏️'],['okulary','👓'],['bakłażan','🍆'],['maska','🎭'],['kuchenka',''],['kaktus','🌵'],['rakieta','🚀'],['ptaki','🐦'],['pakiet','📦'],['bukiet','💐'],['paka',''],['plecak','🎒'],['wilk','🐺'],['smok','🐉'],['ptak','🐦'],['zamek','🏰'],['ołówek','✏️'],['młotek','🔨'],['bank','🏦'],['domek','🏠'],['kwiatek',''],['wiatrak','']],
+ 'g':[['gruszka','🍐'],['gitara','🎸'],['góra','⛰️'],['gołąb','🕊️'],['gwiazda','⭐'],['gąska',''],['gęś',''],['gniazdo',''],['gra','🎮'],['grzyb','🍄'],['grabie',''],['garnek','🍲'],['grzebień',''],['gazeta','📰'],['gaz',''],['galaretka',''],['gardło',''],['garaż','🚗'],['gil',''],['globus','🌐'],['góral',''],['grzmot','⛈️'],['głowa',''],['głos',''],['glina',''],['gwizdek',''],['noga','🦵'],['magnes','🧲'],['pingwin','🐧'],['kogut','🐓'],['ogórek','🥒'],['mgła','🌫️'],['biegun',''],['wagon','🚃'],['nagroda','🏆'],['ogień','🔥'],['ogon',''],['kangur','🦘'],['zegar','🕒'],['magia','🪄'],['jagoda','🫐'],['jagnię',''],['droga','🛣️'],['waga','⚖️'],['pagórek',''],['rogal','🥐'],['bigos','🍲'],['tygrys','🐅'],['flaga','🏁'],['igła','🪡'],['ogród','🌳'],['żaglówka','⛵'],['żagiel','⛵'],['bagaż','🧳']]
 };
 const SENT={
  s:['Sowa siedzi na sośnie.','Sebastian sprząta salon.'],
@@ -196,7 +196,9 @@ function toks(w){const out=[];let i=0;w=w.toLowerCase();
     for(const n of [3,2]){const c=w.substr(i,n);if(c.length===n&&TOK.includes(c)){t=c;break;}}
     if(!t)t=w[i];out.push(t);i+=t.length;}
   return out;}
-const hl=(w,snd)=>toks(w).map(t=>t===snd?'<mark>'+esc(t)+'</mark>':esc(t)).join('');
+const same=(t,snd)=>t===snd||(snd==='ż'&&t==='rz');
+const hl=(w,snd)=>toks(w).map(t=>same(t,snd)?'<mark>'+esc(t)+'</mark>':esc(t)).join('');
+Object.keys(WORDS).forEach(snd=>WORDS[snd].forEach(w=>{const tk=toks(w[0]);let p='';tk.forEach((t,i)=>{if(same(t,snd)){const c=i===0?'n':i===tk.length-1?'w':'m';if(!p.includes(c))p+=c;}});w[2]=p;}));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 let plVoice=null;
 const FEM=/zosia|zofia|paulina|ewa|agnieszka|maja|monika|google polski|female|kobiet/i, MALE=/adam|jan\b|krzysztof|marek|piotr|jacek|male\b|m[eę]sk/i;
@@ -223,9 +225,9 @@ function award(n){S.stars[S.sound]=(S.stars[S.sound]||0)+n;S.days[today()]=(S.da
 function streak(){let d=new Date(),c=0;if(!S.days[d.toLocaleDateString('sv-SE')])d.setDate(d.getDate()-1);
   while(S.days[d.toLocaleDateString('sv-SE')]){c++;d.setDate(d.getDate()-1);}return c;}
 
-function words(){const all=WORDS[S.sound];const f=pos==='all'?all:all.filter(w=>w[2]===pos);return f.length?f:all;}
+function words(){const all=WORDS[S.sound];const f=pos==='all'?all:all.filter(w=>w[2].includes(pos));return f.length?f:all;}
 function newDeck(){deck=shuffle(words()).slice(0,10);idx=0;done=0;tries=0;}
-function newMem(){const w=shuffle(WORDS[S.sound]).slice(0,Math.min(6,WORDS[S.sound].length));
+function newMem(){const pool=WORDS[S.sound].filter(x=>x[1]);const w=shuffle(pool).slice(0,Math.min(6,pool.length));
   const cards=[];w.forEach(x=>{cards.push({k:x[0],t:'e',v:x[1]});cards.push({k:x[0],t:'w',v:x[0]});});
   mem={cards:shuffle(cards),open:[],matched:new Set(),moves:0,lock:false,total:w.length};}
 
@@ -240,7 +242,7 @@ function chrome(){
   $('tabs').innerHTML=TAB.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');
 }
 function posChips(){
-  const has=new Set(WORDS[S.sound].map(w=>w[2]));
+  const has=new Set(WORDS[S.sound].flatMap(w=>w[2].split('')));
   return '<div class="chips" style="margin-bottom:14px">'+Object.keys(POS).map(k=>`<button class="chip small" data-p="${k}" aria-pressed="${k===pos}" ${k!=='all'&&!has.has(k)?'disabled':''}>${POS[k]}</button>`).join('')+'</div>';
 }
 
@@ -252,7 +254,7 @@ function view(){
       v.innerHTML=`<div class="card"><h2>Seria skończona</h2><p class="meta">Przećwiczone słowa z głoską ${S.sound.toUpperCase()}: ${done}</p><div class="row"><button class="btn primary" data-a="again">Nowa seria</button></div></div>`;return;}
     const c=deck[idx];
     v.innerHTML=posChips()+`<div class="card">
-      <div class="pic" aria-hidden="true">${c[1]}</div>
+      ${c[1]?`<div class="pic" aria-hidden="true">${c[1]}</div>`:''}
       <div class="word">${hl(c[0],S.sound)}</div>
       <p class="meta">Karta ${idx+1} z ${deck.length}${tries?' · próba '+(tries+1):''}</p>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${deck.length}" aria-valuenow="${idx}"><i style="width:${idx/deck.length*100}%"></i></div>
