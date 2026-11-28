@@ -65,6 +65,7 @@ mark{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 2px}
 .btn:hover{border-color:var(--muted)}
 .btn.primary,.btn.good{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn[data-r].primary{background:var(--rec);border-color:var(--rec);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn:active{transform:translateY(1px)}
 select.btn{max-width:100%}
 #profiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -259,7 +260,8 @@ function view(){
         <button class="btn" data-a="say">Posłuchaj</button>
         <button class="btn" data-a="retry">Jeszcze raz</button>
         <button class="btn good" data-a="ok">Wyszło dobrze</button>
-      </div>${recRow('w:'+S.sound+':'+c[0],c[0])}</div>`;
+      </div>
+      <div class="row" style="margin-top:6px"><button class="btn" data-a="prev" ${idx===0?'disabled':''}>← Wstecz</button><button class="btn" data-a="next">Dalej →</button></div>${recRow('w:'+S.sound+':'+c[0],c[0])}</div>`;
   }else if(tab==='memory'){
     if(!mem||mem.sound!==S.sound){newMem();mem.sound=S.sound;}
     const won=mem.matched.size===mem.total;
@@ -437,6 +439,8 @@ document.addEventListener('click',e=>{
   if(a==='say')say(deck[idx][0]);
   else if(a==='ok'){award(1);done++;idx++;tries=0;view();}
   else if(a==='retry'){tries++;view();note('Powiedz to samo słowo jeszcze raz.');say(deck[idx][0]);}
+  else if(a==='next'){idx++;tries=0;view();}
+  else if(a==='prev'){if(idx>0){idx--;tries=0;}view();}
   else if(a==='again'){newDeck();view();}
   else if(a==='newmem'){newMem();mem.sound=S.sound;view();}
   else if(a==='addp'){adding=true;profilesUI();}
